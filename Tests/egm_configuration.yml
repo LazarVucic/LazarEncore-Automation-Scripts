@@ -1,0 +1,31 @@
+# For information on EGM Configuration files, see the wiki:
+# https://github.com/igt-all/bugsweeper-template/wiki/EGM-Configuration
+
+Themes:
+  - Name: Theme1
+    Games:
+      - Name: AVV012345
+        Denominations:
+          - Denom: 1
+            MinBet: 15
+            MaxBet: 600
+          - Denom: 5
+            MinBet: 30
+            MaxBet: 300
+      - Name: AVV012346
+        Denominations:
+          - Denom: 10
+            MinBet: 15
+            MaxBet: 450
+          - Denom: 25
+  - Name: Theme2
+    Games:
+      - Name: AVV013579
+        Denominations:
+          - Denom: 50
+          - Denom: 100
+      - Name: AVV013580
+        Denominations:
+          - Denom: 10
+            MinBet: 30
+            MaxBet: 750

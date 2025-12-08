@@ -1,0 +1,24 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": [
+        "github>igt-all/renovate-config:config/base",
+        "github>igt-all/renovate-config:nuget/connectPrivateRegistry",
+        "github>igt-all/renovate-config:proget/connectPrivateRegistry",
+        "github>igt-all/renovate-config:group/igtAll"
+    ],
+    "timezone": "America/Los_Angeles",
+    "ignorePaths": [
+        "**/.github/workflows/**"
+    ],
+    "packageRules": [
+        {
+            "matchUpdateTypes": [
+                "minor",
+                "patch"
+            ],
+            "enabled": true
+        }
+    ],
+    "ignoreUnstable": false,
+    "automerge": true
+}

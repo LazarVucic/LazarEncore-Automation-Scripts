@@ -1,0 +1,32 @@
+name: Build test
+on:
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - 'Tests/**.cs'
+      - 'Tests/**.csproj'
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build & test
+    runs-on:
+      - self-hosted
+      - upm-deploy
+    if: github.event.pull_request.draft == false
+    steps:
+      - name: ensure dotnet is installed
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.x
+      - uses: actions/checkout@v3
+      - run: dotnet restore
+      - run: dotnet build Tests --no-restore

@@ -1,0 +1,28 @@
+name: Build & test bypass
+on:
+  pull_request:
+    branches: [ "main" ]
+    paths-ignore:
+      - '**.cs'
+      - '**.csproj'
+  workflow_dispatch:
+
+jobs:
+  build-test:
+    name: Build & test
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          cat << EOF
+          This job has ran to ensure that the required status check for
+          pull requests (Build & test) will pass regardless of
+          whether or not the pull request contains code files relevant
+          for building and testing.
+
+          This job will run whenever a pull request contains files other
+          than .cs or .csproj files. For a status check to be successful
+          and allow the pull request to be merged, all jobs with the name
+          "Build & test" must execute successfully. By having this job
+          execute when there are no code changes, the status check will still
+          pass.
+          EOF
