@@ -1,6 +1,7 @@
 namespace Tests.Facades;
 
 using BugSweeper.UtpClient;
+using global::Tests.Interfaces;
 using IGT.Utp.Framework;
 using Utilities.UtpCommonStudio;
 
@@ -9,12 +10,12 @@ using Utilities.UtpCommonStudio;
 ///     This class can be used across different test classes to interact with the
 ///     attract module.
 /// </summary>
-public class AttractFacade(ResilientUtpClient utp)
-    : ModuleFacadeBase(utp)
+public class AttractFacade(IUtpCommandService utpService)
+    : ModuleFacadeBase(utpService)
 {
     #region Constants
 
-    private const string AttractUtpModule = "Attract";
+    protected override string ModuleName => "Attract";
 
     private const string StartAttractCommand = "StartAttract";
 
@@ -242,7 +243,6 @@ public class AttractFacade(ResilientUtpClient utp)
         CancellationToken cancellationToken = default)
     {
         var response = await SendCommandGetResponseAsync(
-            AttractUtpModule,
             commandName,
             parameters: null,
             cancellationToken);
@@ -253,7 +253,7 @@ public class AttractFacade(ResilientUtpClient utp)
         }
 
         throw new InvalidOperationException(
-            $"The '{AttractUtpModule}.{commandName}' command did not return a valid Result parameter.");
+            $"The '{ModuleName}.{commandName}' command did not return a valid Result parameter.");
     }
 
     #endregion

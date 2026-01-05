@@ -2,6 +2,7 @@ namespace Tests;
 
 using BugSweeper.Tests;
 using Facades;
+using Services;
 
 /// <summary>
 ///     Contains tests for attract mode functionality using the AttractFacade.
@@ -35,7 +36,8 @@ public class AttractTests : EgmTestBase
     [SetUp]
     public void SetUp()
     {
-        attractFacade = new AttractFacade(Utp);
+        var utpService = new UtpCommandService(Utp);
+        attractFacade = new AttractFacade(utpService);
     }
 
     /// <summary>

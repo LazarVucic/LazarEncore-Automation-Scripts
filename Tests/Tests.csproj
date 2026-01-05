@@ -28,6 +28,10 @@
     </ItemGroup>
 
     <ItemGroup>
+        <None Update="Configuration\\PGO\\pgo_egm_configuration.yml">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+        </None>
         <None Update="appsettings.json">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
             <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
