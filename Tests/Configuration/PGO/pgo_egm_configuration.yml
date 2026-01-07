@@ -1,0 +1,9 @@
+# For information on EGM Configuration files, see the wiki:
+# https://github.com/igt-all/bugsweeper-template/wiki/EGM-Configuration
+
+Themes:
+  - Name: CORE VIDEO TEMPLATE 9
+    Games:
+      - Name: AVV000088
+        Denominations:
+          - Denom: 1

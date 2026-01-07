@@ -1,4 +1,4 @@
-namespace Tests.Facades;
+namespace Tests.Interfaces;
 
 /// <summary>
 ///     Marker interface for module facades that interact with UTP.

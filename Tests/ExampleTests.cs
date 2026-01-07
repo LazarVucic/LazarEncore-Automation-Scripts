@@ -2,6 +2,7 @@ namespace Tests;
 
 using BugSweeper.Tests;
 using EgmClientsLite.Interfaces.Enumerations;
+using Extensions.Egm;
 
 [TestFixture]
 public class Tests : EgmTestBase
@@ -94,7 +95,7 @@ public class Tests : EgmTestBase
             Egm.Api.GameEnd += ApiOnGameEnd;
 
             // Add credits to the machine.
-            AddCreditsAndBypassStartingChooser();
+            Egm.AddCreditsAndBypassStartingChooser();
             await Task.Delay(1000);
 
             // Press the Bet Up button to set the bet.
@@ -161,32 +162,6 @@ public class Tests : EgmTestBase
         }
 
         Assert.That(handpayCleared, Is.True, "Handpay was not successfully cleared.");
-    }
-
-    /// <summary>
-    ///     When an egm has credits added from 0, some choosers will automatically
-    ///     enter the chooser menu. This method will add credits, and in the event the
-    ///     chooser menu pops up, it will ensure the last enabled game is activated to
-    ///     exit the chooser menu
-    /// </summary>
-    private void AddCreditsAndBypassStartingChooser()
-    {
-        var startingCredits = Egm.Api.Proxy.GetCurrentCredits();
-        var currentIndex = Egm.Api.Proxy.GetCurrentGameIndex();
-        var currentDenom = Egm.Api.Proxy.GetPlayerDenom();
-
-        // Add credits if needed
-        Egm.CheckCredits();
-
-        // If the chooser menu is active, we need to switch to the last enabled game
-        Egm.Api.Proxy.SwitchGame(
-            currentIndex,
-            currentDenom);
-
-        // Ensure credits were added
-        Assert.That(
-            Egm.Api.Proxy.GetCurrentCredits(),
-            Is.GreaterThanOrEqualTo(startingCredits));
     }
 
     #endregion
