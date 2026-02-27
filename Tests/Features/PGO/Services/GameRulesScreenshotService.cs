@@ -22,6 +22,9 @@ public class GameRulesScreenshotService(
 
     // Timing (delays)
     private const int PollingDelayMs = 100;
+    private const int PageNavigationDelayMs = 2000;
+    private const int PageRenderDelayMs = 5000;
+    private const int GameRulesInitDelayMs = 5000;
 
     // Game rules page requirements
     private const int MinimumGameRulePages = 1;
@@ -49,6 +52,10 @@ public class GameRulesScreenshotService(
         await ResetPaylineInfoAsync(numberOfPages);
 
         await gameRulesController.EnterGameRulesAsync();
+        
+        // Wait for game rules UI to fully initialize before capturing
+        await Task.Delay(GameRulesInitDelayMs);
+        
         await CaptureAllGameRulePagesAsync(numberOfPages, denominationFolder, language, imageName, snippetName);
         await gameRulesController.ExitGameRulesAsync();
     }
@@ -102,6 +109,8 @@ public class GameRulesScreenshotService(
                 null,
                 language);
 
+            // Wait for page render before capturing
+            await Task.Delay(PageRenderDelayMs);
             await screenshotService.CaptureAsync(filename);
 
             if (await gameRulesProvider.GetCurrentPaylinePageAsync() == FirstPaylinePage && requiresPaylineHandling)
@@ -112,6 +121,8 @@ public class GameRulesScreenshotService(
             if (currentPage < numberOfPages)
             {
                 await gameRulesController.NavigateToNextGameRulesPageAsync();
+                // Wait for navigation to complete and page to render
+                await Task.Delay(PageNavigationDelayMs);
             }
         }
     }
@@ -151,7 +162,8 @@ public class GameRulesScreenshotService(
         string imageName,
         string snippetName)
     {
-        await gameRulesController.NavigateToNextPaylinePageAsync();
+        // Wait for first payline page to render
+        await Task.Delay(PageNavigationDelayMs);
 
         for (var step = 1; step < totalSteps; step++)
         {
@@ -163,11 +175,15 @@ public class GameRulesScreenshotService(
                 step,
                 language);
 
+            // Wait for payline page render before capturing
+            await Task.Delay(PageRenderDelayMs);
             await screenshotService.CaptureAsync(filename);
 
             if (step < totalSteps - 1)
             {
                 await gameRulesController.NavigateToNextPaylinePageAsync();
+                // Wait for payline page navigation to complete
+                await Task.Delay(PageNavigationDelayMs);
             }
         }
     }

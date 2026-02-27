@@ -17,6 +17,15 @@ public class PGOScreenshotService(
     BannerAttachmentService bannerService
     )
 {
+    #region Constants
+
+    // Timing delays for screenshot capture
+    private const int SimulationDisableDelayMs = 2000;
+    private const int RetryDelayMs = 1000;
+    private const int MaxRetries = 3;
+
+    #endregion
+
     #region Public Methods
 
     /// <summary>
@@ -30,12 +39,14 @@ public class PGOScreenshotService(
     public async Task CaptureAsync(string mainFilePath, string? topperFilePath = null)
     {
         await saeFacade.EnsureSimulationDisabledAsync();
-        await Task.Delay(100);
+        // Increased delay to allow EGM to stabilize after simulation mode change
+        await Task.Delay(SimulationDisableDelayMs);
 
         Image[]? images = null;
         try
         {
-            images = await screenshotFacade.GetScreenshotsAsync();
+            // Retry logic to handle transient screenshot capture failures
+            images = await GetScreenshotsWithRetryAsync();
     
             using var mainWithBanner = bannerService.AttachMainBanner(images[0]);
             mainWithBanner.Save(mainFilePath);
@@ -58,6 +69,29 @@ public class PGOScreenshotService(
     #endregion
 
     #region Private Methods
+
+    /// <summary>
+    /// Attempts to capture screenshots with retry logic for transient failures.
+    /// </summary>
+    /// <returns>An array of captured Image objects.</returns>
+    private async Task<Image[]> GetScreenshotsWithRetryAsync()
+    {
+        for (var attempt = 0; attempt < MaxRetries; attempt++)
+        {
+            try
+            {
+                return await screenshotFacade.GetScreenshotsAsync();
+            }
+            catch (InvalidOperationException ex) when (attempt < MaxRetries - 1)
+            {
+                // Log and retry with increasing delay
+                await Task.Delay(RetryDelayMs * (attempt + 1));
+            }
+        }
+
+        // Final attempt without catch - will throw if it fails
+        return await screenshotFacade.GetScreenshotsAsync();
+    }
 
     /// <summary>
     /// Disposes all Image objects in the provided array to release unmanaged resources.

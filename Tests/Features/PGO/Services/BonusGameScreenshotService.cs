@@ -26,6 +26,7 @@ public class BonusGameScreenshotService(
     #region Constants
 
     private const int PollingDelayMs = 100;
+    private const int PreScreenshotDelayMs = 2000;
     private const string BonusGameType = "BonusGame";
 
     #endregion
@@ -100,6 +101,9 @@ public class BonusGameScreenshotService(
         }
     
         await gameSpeedController.DecreaseSpeedAsync();
+
+        // Brief delay to ensure bonus game screen is fully rendered before capturing
+        await Task.Delay(PreScreenshotDelayMs);
 
         var screenshotPath = directoryService.BuildScreenshotPath(BonusGameType, language, denominationFolder, snippetName);
         var bonusFilename = fileNameService.BuildBonusGameFilename(screenshotPath, imageName, language);

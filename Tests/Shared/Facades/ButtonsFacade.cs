@@ -39,8 +39,36 @@ public class ButtonsFacade(IUtpCommandService utpService) : ModuleFacadeBase(utp
             { ButtonNameParam, buttonName }
         };
         var response = await SendCommandGetResponseAsync(EmulateButtonPressByNameCmd, parameters);
-        return CommandHelper.GetParameterValue(response, ResultParam) ?? 
+        // Try common parameter name first, then fallback to first parameter value and log raw response on failure
+        var value = CommandHelper.GetParameterValue(response, ResultParam)
+                    ?? CommandHelper.GetParameterValue(response, "Value")
+                    ?? CommandHelper.GetParameterValue(response, "result");
+
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            // Fallback to first parameter if available
+            if (response.Parameters != null && response.Parameters.Count > 0)
+            {
+                value = response.Parameters[0].Value;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            // Log raw parameters for diagnostics
+            Console.WriteLine($"[DEBUG] EmulateButtonPressByName response for '{buttonName}':");
+            if (response.Parameters != null)
+            {
+                foreach (var p in response.Parameters)
+                {
+                    Console.WriteLine($"  Param: {p.Name} = {p.Value}");
+                }
+            }
+
             throw new InvalidDataException($"Failed to emulate button press for '{buttonName}'. Response was not a string result.");
+        }
+
+        return value;
     }
 
     /// <summary>
@@ -56,8 +84,33 @@ public class ButtonsFacade(IUtpCommandService utpService) : ModuleFacadeBase(utp
             { ButtonIdParam, buttonId }
         };
         var response = await SendCommandGetResponseAsync(EmulateButtonPressByIdCmd, parameters);
-        return CommandHelper.GetParameterValue(response, ResultParam) ?? 
+        var value = CommandHelper.GetParameterValue(response, ResultParam)
+                    ?? CommandHelper.GetParameterValue(response, "Value")
+                    ?? CommandHelper.GetParameterValue(response, "result");
+
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            if (response.Parameters != null && response.Parameters.Count > 0)
+            {
+                value = response.Parameters[0].Value;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            Console.WriteLine($"[DEBUG] EmulateButtonPressById response for ID '{buttonId}':");
+            if (response.Parameters != null)
+            {
+                foreach (var p in response.Parameters)
+                {
+                    Console.WriteLine($"  Param: {p.Name} = {p.Value}");
+                }
+            }
+
             throw new InvalidDataException($"Failed to emulate button press for ID '{buttonId}'. Response was not a string result.");
+        }
+
+        return value;
     }
 
     #endregion

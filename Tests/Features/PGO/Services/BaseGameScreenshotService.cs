@@ -21,6 +21,7 @@ public class BaseGameScreenshotService(
     #region Constants
 
     private const string BaseGameType = "BaseGame";
+    private const int PreScreenshotDelayMs = 2000;
 
     #endregion
 
@@ -43,6 +44,9 @@ public class BaseGameScreenshotService(
 
         await gameplayOrchestrator.WaitForGameCompletionAsync();
         await gameSpeedController.DecreaseSpeedAsync();
+
+        // Brief delay to ensure screen is fully rendered before capturing
+        await Task.Delay(PreScreenshotDelayMs);
 
         var screenshotPath = directoryService.BuildScreenshotPath(BaseGameType, language, denominationFolder, snippetName);
         var baseFilename = fileNameService.BuildBaseGameFilename(screenshotPath, imageName, language);

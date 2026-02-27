@@ -52,6 +52,26 @@ public class PGOTestOrchestrator(
         }
     }
 
+    /// <summary>
+    /// Captures game rules screenshots for a single language without snippet execution.
+    /// Selects the first enabled denomination and captures all game rules pages.
+    /// </summary>
+    /// <param name="language">The language code to capture game rules for.</param>
+    public async Task CaptureGameRulesForLanguageAsync(string language)
+    {
+        await languageMenuController.SelectLanguageAsync(language);
+        
+        // Select first enabled denomination
+        var enabledPaytables = await configurationStatusProvider.GetEnabledPaytablesAsync();
+        if (enabledPaytables.Count > 0)
+        {
+            await denomController.SelectEnabledDenomByPaytableAsync(enabledPaytables[0]);
+        }
+        
+        var denominationFolder = await BuildDenominationFolderAsync();
+        await gameRulesService.CaptureAsync(denominationFolder, language, imageName, "GameRules");
+    }
+
     #endregion
 
     #region Private Methods
