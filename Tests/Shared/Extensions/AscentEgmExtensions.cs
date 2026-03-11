@@ -1,5 +1,7 @@
 namespace Tests.Shared.Extensions;
 
+using System.Net;
+using System.Net.Sockets;
 using EgmClientsLite.Ascent;
 
 /// <summary>
@@ -21,9 +23,26 @@ public static class AscentEgmExtensions
         this AscentEgm egm, 
         int? creditAmount = null)
     {
-        var startingCredits = egm.Api.Proxy.GetCurrentCredits();
-        var currentIndex = egm.Api.Proxy.GetCurrentGameIndex();
-        var currentDenom = egm.Api.Proxy.GetPlayerDenom();
+        // Standalone/Unity-only builds do not expose the backoffice XML-RPC service.
+        // In that case we skip credit management and chooser bypass gracefully.
+        long startingCredits;
+        int currentIndex;
+        int currentDenom;
+
+        try
+        {
+            startingCredits = egm.Api.Proxy.GetCurrentCredits();
+            currentIndex    = egm.Api.Proxy.GetCurrentGameIndex();
+            currentDenom    = egm.Api.Proxy.GetPlayerDenom();
+        }
+        catch (WebException ex) when (IsConnectionRefused(ex))
+        {
+            // Backoffice not available (standalone build) — skip credit/chooser logic.
+            TestContext.Progress.WriteLine(
+                "[AddCreditsAndBypassStartingChooser] Backoffice XML-RPC unavailable " +
+                $"({ex.InnerException?.Message ?? ex.Message}). Skipping credit check.");
+            return;
+        }
 
         // Add credits using specified amount or default behavior
         if (creditAmount.HasValue)
@@ -43,4 +62,12 @@ public static class AscentEgmExtensions
             egm.Api.Proxy.GetCurrentCredits(),
             Is.GreaterThanOrEqualTo(startingCredits));
     }
+
+    /// <summary>
+    /// Returns true when the <see cref="WebException"/> wraps a socket-level connection refusal,
+    /// which happens when the target process is not listening on the expected port.
+    /// </summary>
+    private static bool IsConnectionRefused(WebException ex) =>
+        ex.InnerException is HttpRequestException { InnerException: SocketException se }
+        && se.SocketErrorCode == SocketError.ConnectionRefused;
 }

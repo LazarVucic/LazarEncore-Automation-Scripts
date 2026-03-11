@@ -7,7 +7,23 @@ using EgmClientsLite.Interfaces.Enumerations;
 public class Tests : EgmTestBase
 {
     #region Methods
+    [Test]
+    public async Task DumpStatusDatabase()
+    {
+        var connected = await Utp.Connect(CancellationToken);
+        Assert.That(connected, Is.True);
 
+        var statusDb = new StatusDatabaseFacade(new UtpCommandService(Utp));
+        var dump = await statusDb.DumpStatusDatabaseAsync();
+
+        var outputPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+            "StatusDatabaseDump.json");
+
+        await File.WriteAllTextAsync(outputPath, dump.ToJsonString());
+        Console.WriteLine($"[DUMP] StatusDatabase written to: {outputPath}");
+        Console.WriteLine($"[DUMP] Total characters: {dump.ToJsonString().Length}");
+    }
     [Test]
     public void AddCredits()
     {
@@ -65,7 +81,7 @@ public class Tests : EgmTestBase
         }
         while(Egm.GetWinAmount() == 0);
     }
-
+    
     /// <summary>
     ///     Plays a single game.
     /// </summary>

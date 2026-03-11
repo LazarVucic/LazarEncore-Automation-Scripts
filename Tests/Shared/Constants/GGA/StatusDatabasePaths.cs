@@ -311,6 +311,22 @@ public static class StatusDatabasePaths
         public const string SoundGroupVolumeConfig = $"{Base}.SoundGroupVolumeConfig";
     }
 
+    public static class MusicStatus
+    {
+        private const string Base = ".MusicStatus";
+
+        /// <summary>
+        /// Current music state as an integer enum.
+        /// 0 = base game music. Value during bonus play must be confirmed on a live EGM.
+        /// </summary>
+        public const string MusicState = $"{Base}.MusicState";
+
+        /// <summary>
+        /// Whether music is currently enabled on the EGM.
+        /// </summary>
+        public const string MusicEnabled = $"{Base}.MusicEnabled";
+    }
+
     public static class FrameLightStatus
     {
         private const string Base = ".FrameLightStatus";

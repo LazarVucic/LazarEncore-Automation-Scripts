@@ -13,6 +13,10 @@ public class SnippetController(SaeFacade saeFacade)
     // JSON property names:
     private const string SnippetsProperty = "Snippets";
 
+    // Retry configuration for snippet availability polling:
+    private const int SnippetPollRetries = 10;
+    private const int SnippetPollDelayMs = 1000;
+
     #endregion
 
     #region Public Methods
@@ -45,9 +49,20 @@ public class SnippetController(SaeFacade saeFacade)
         CancellationToken cancellationToken = default)
     {
         var snippetName = SnippetXmlParser.ParseSnippetName(filePath);
-        
-        var availableSnippets = await saeFacade.GetAllAvailableSnippetsAsync();
-        ValidateSnippetUploaded(availableSnippets, snippetName, filePath);
+
+        // The EGM may need a moment to register the uploaded snippet.
+        // Poll until the snippet appears or we exhaust retries.
+        JsonNode? availableSnippets = null;
+        for (var attempt = 0; attempt < SnippetPollRetries; attempt++)
+        {
+            availableSnippets = await saeFacade.GetAllAvailableSnippetsAsync();
+            if (SnippetIsPresent(availableSnippets, snippetName))
+                break;
+
+            await Task.Delay(SnippetPollDelayMs, cancellationToken);
+        }
+
+        ValidateSnippetUploaded(availableSnippets!, snippetName, filePath);
         
         await saeFacade.ActivateSnippetByPathAsync(snippetName, instanceId);
     }
@@ -98,13 +113,9 @@ public class SnippetController(SaeFacade saeFacade)
     }
 
     /// <summary>
-    /// Validates that the given snippet name is present in the available snippets list returned by the EGM.
+    /// Parses all snippet names from the JSON response returned by GetAllAvailableSnippets.
     /// </summary>
-    /// <param name="parsedSnippets">The JSON response from GetAllAvailableSnippets.</param>
-    /// <param name="snippetName">The name of the snippet to find.</param>
-    /// <param name="filePath">The file path for error reporting.</param>
-    /// <exception cref="InvalidOperationException">Thrown if the snippet is not found.</exception>
-    private static void ValidateSnippetUploaded(JsonNode parsedSnippets, string snippetName, string filePath)
+    private static List<string> ParseAllSnippetNames(JsonNode? parsedSnippets)
     {
         var allSnippets = new List<string>();
 
@@ -122,6 +133,16 @@ public class SnippetController(SaeFacade saeFacade)
                 }
             }
         }
+
+        return allSnippets;
+    }
+
+    private static bool SnippetIsPresent(JsonNode? parsedSnippets, string snippetName) =>
+        ParseAllSnippetNames(parsedSnippets).Contains(snippetName);
+
+    private static void ValidateSnippetUploaded(JsonNode parsedSnippets, string snippetName, string filePath)
+    {
+        var allSnippets = ParseAllSnippetNames(parsedSnippets);
 
         if (!allSnippets.Contains(snippetName))
         {
