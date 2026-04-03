@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "utp-mcp": {
+      "command": "dotnet",
+      "args": ["tool", "run", "utp-mcp"]
+    }
+  }
+}

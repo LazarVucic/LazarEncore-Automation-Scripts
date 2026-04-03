@@ -1,0 +1,11 @@
+{
+  "ScreenshotsDirectory": "C:\\Screenshots\\",
+  "SnippetDirectory": "C:\\Snippets\\",
+  "GameType": "Slots",
+  "EnabledLanguages": [ "en-US", "es-ES" ],
+  "PaytableDescriptors": {
+    "AVV071064": "5R80C",
+    "AVV071089": "5R8C"
+  },
+  "EgmConfigurationFilePath": "Configuration\\PGO\\pgo_egm_configuration.yml"
+}

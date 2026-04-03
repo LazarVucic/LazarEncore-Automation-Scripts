@@ -333,3 +333,6 @@ ASALocalRun/
 
 # Local NuGet Packages to include
 !LocalPackages/*.nupkg
+
+# Test generation artifacts
+.testgen/

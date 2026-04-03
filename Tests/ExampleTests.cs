@@ -2,6 +2,7 @@ namespace Tests;
 
 using BugSweeper.Tests;
 using EgmClientsLite.Interfaces.Enumerations;
+using Extensions.Egm;
 
 [TestFixture]
 public class Tests : EgmTestBase
